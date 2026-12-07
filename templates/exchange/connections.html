@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Connections — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top">
+  <div class="container">
+    <span class="eyebrow">YOUR LEARNING COMMUNITY</span>
+    <h1>Your <em>connections.</em></h1>
+    <p>Keep track of peers you’ve connected with and discover new students.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container chat-list-layout">
+    <div class="chat-list-main">
+      <div class="content-panel">
+        <div class="panel-heading"><div><span class="eyebrow">YOUR PEERS</span><h2>Connected students</h2></div></div>
+        <div class="chat-contact-list">
+          {% for conversation in conversations %}
+            <div class="chat-contact-row">
+              {% include "exchange/_avatar.html" with person=conversation.chat_other_user avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info">
+                <strong>{{ conversation.chat_other_user.first_name|default:conversation.chat_other_user.username }}</strong>
+                <small>@{{ conversation.chat_other_user.username }} · Connected</small>
+              </span>
+              {% if conversation.unread_count %}<span class="unread-badge" aria-label="{{ conversation.unread_count }} unread messages">{{ conversation.unread_count }}</span>{% endif %}
+              <a class="button button-small button-outline" href="{% url 'chat-conversation' conversation.id %}">Message</a>
+            </div>
+          {% empty %}
+            <p class="muted-copy">No connections yet. Search for a student or explore peer mentors.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="content-panel" id="connection-requests">
+        <div class="panel-heading"><div><span class="eyebrow">REQUESTS</span><h2>Connection requests</h2></div></div>
+        <div class="chat-contact-list">
+          {% for conversation in incoming_requests %}
+            <div class="chat-contact-row request-contact">
+              {% include "exchange/_avatar.html" with person=conversation.chat_other_user avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info">
+                <strong>{{ conversation.chat_other_user.first_name|default:conversation.chat_other_user.username }}</strong>
+                <small>@{{ conversation.chat_other_user.username }} · Wants to connect</small>
+              </span>
+              <form class="chat-request-actions" method="post" action="{% url 'chat-request-action' conversation.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="return_to" value="connections">
+                <button class="button button-small" type="submit" name="action" value="accept">Accept</button>
+                <button class="button button-small button-quiet" type="submit" name="action" value="decline">Decline</button>
+              </form>
+            </div>
+          {% endfor %}
+          {% for conversation in sent_requests %}
+            <div class="chat-contact-row">
+              {% include "exchange/_avatar.html" with person=conversation.chat_other_user avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info">
+                <strong>{{ conversation.chat_other_user.first_name|default:conversation.chat_other_user.username }}</strong>
+                <small>@{{ conversation.chat_other_user.username }} · Request sent</small>
+              </span>
+            </div>
+          {% endfor %}
+          {% if not incoming_requests and not sent_requests %}
+            <p class="muted-copy">No pending connection requests.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="aside-card chat-help-card">
+      <span class="eyebrow">GROW YOUR COMMUNITY</span>
+      <h3>Find a student</h3>
+      <form class="chat-search-form" method="get" action="{% url 'connections' %}">
+        <label for="connection-student-search">Search by name or username</label>
+        <div class="chat-search-controls">
+          <input id="connection-student-search" type="search" name="q" value="{{ search_query }}" placeholder="e.g. Alex or alex01">
+          <button class="button button-small" type="submit">Search</button>
+        </div>
+      </form>
+      {% if search_query %}
+        <div class="chat-search-results">
+          {% for student in student_results %}
+            <div class="chat-search-result">
+              {% include "exchange/_avatar.html" with person=student avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info"><strong>{{ student.first_name|default:student.username }}</strong><small>@{{ student.username }}</small></span>
+              {% if student.connection and student.connection.status == "accepted" %}
+                <a class="text-link" href="{% url 'chat-conversation' student.connection.id %}">Connected</a>
+              {% elif student.connection and student.connection.status == "pending" and student.connection.requested_by_id == user.id %}
+                <span class="muted-copy">Requested</span>
+              {% elif student.connection and student.connection.status == "pending" %}
+                <a class="text-link" href="#connection-requests">Respond</a>
+              {% else %}
+                <form method="post" action="{% url 'request-chat' student.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="return_to" value="connections">
+                  <button class="button button-small" type="submit">Request</button>
+                </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p class="muted-copy">No students found. Try another name or username.</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <p>Once a request is accepted, you can chat and share learning files.</p>
+      <a class="text-link" href="{% url 'mentor-list' %}">Explore peer mentors <span>↗</span></a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

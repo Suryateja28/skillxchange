@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Your profile — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top"><div class="container"><span class="eyebrow">MAKE YOURSELF AT HOME</span><h1>Your profile, <em>your story.</em></h1><p>Help people get to know you and what you'd love to teach.</p></div></section>
+<section class="section"><div class="container narrow-container"><form class="content-panel form-panel" method="post" enctype="multipart/form-data">{% csrf_token %}<div class="profile-summary">{% include "exchange/_avatar.html" with person=user avatar_class="mentor-avatar large-avatar" show_photo=True %}<div><h2>{{ user.first_name|default:user.username }}</h2><p>@{{ user.username }}</p></div></div>
+  {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.name == "teaching_skills" %}<div class="skill-checkboxes">{{ field }}</div>{% else %}{{ field }}{% endif %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+  <div class="form-actions"><span class="muted-copy">Your profile is only shared with SkillxChange members.</span><button class="button" type="submit">Save profile <span>↗</span></button></div>
+</form>
+<div class="content-panel availability-panel">
+  <span class="eyebrow">WEEKLY AVAILABILITY · {{ profile.timezone }}</span>
+  <h2>When can peers book you?</h2>
+  {% for slot in availability_slots %}
+    <div class="availability-row">
+      <span><strong>{{ slot.get_weekday_display }}</strong> · {{ slot.start_time|time:"g:i A" }}–{{ slot.end_time|time:"g:i A" }}</span>
+      <form method="post" action="{% url 'availability-slot-delete' slot.id %}">
+        {% csrf_token %}
+        <button class="link-button danger-link" type="submit">Remove</button>
+      </form>
+    </div>
+  {% empty %}
+    <p class="muted-copy">Add at least one weekly slot before learners can request a session.</p>
+  {% endfor %}
+  <form method="post" action="{% url 'availability-slot-add' %}">
+    {% csrf_token %}
+    {% for field in availability_form %}
+      <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+    {% endfor %}
+    {% for error in availability_form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    <button class="button button-small" type="submit">Add weekly slot <span>↗</span></button>
+  </form>
+</div>
+<div class="profile-tip"><span>✦</span><p><strong>Good to know</strong><br>More teaching skills mean more chances to connect with learners.</p></div></div></section>
+{% endblock %}

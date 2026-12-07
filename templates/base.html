@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn something new from another student with SkillxChange.">
+  <title>{% block title %}SkillxChange{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'exchange/styles.css' %}?v=8">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark">S</span> SkillxChange</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{% url 'mentor-list' %}">Explore mentors</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <a href="{% url 'goals' %}">My goals</a>
+          <a href="{% url 'sessions' %}">Sessions</a>
+          <a href="{% url 'session-calendar' %}">Calendar</a>
+          <a href="{% url 'credits' %}">Credits · {{ skill_credit_balance }}</a>
+          <a href="{% url 'study-groups' %}">Study groups</a>
+          <a href="{% url 'connections' %}">Connections</a>
+          <a href="{% url 'chat-home' %}">Chats <span id="chat-unread-badge" class="nav-unread-badge" aria-label="{{ unread_chat_count }} unread messages"{% if not unread_chat_count %} hidden{% endif %}>{{ unread_chat_count }}</span></a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          <a class="avatar-link" href="{% url 'profile' %}" aria-label="Your profile">
+            {% if user.profile.profile_photo %}<img class="avatar-photo" src="{% url 'profile-photo' user.id %}" alt="">
+            {% else %}{{ user.first_name|default:user.username|slice:":1"|upper }}{% endif %}
+          </a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Log out</button></form>
+        {% else %}
+          <a class="login-link" href="{% url 'login' %}">Log in</a>
+          <a class="button button-small" href="{% url 'signup' %}">Join for free <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% if messages %}
+    <div class="container message-stack">
+      {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark">S</span> SkillxChange</a>
+      <p>Good things happen when students teach students.</p>
+      <span>Learn together · Grow together</span>
+    </div>
+  </footer>
+</body>
+</html>

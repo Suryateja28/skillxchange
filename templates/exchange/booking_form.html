@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Request a session — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top"><div class="container"><span class="eyebrow">MAKE IT A LEARNING DATE</span><h1>Book a peer <em>session.</em></h1><p>You're learning {{ offering.skill.name }} with {{ offering.user.first_name|default:offering.user.username }}.</p></div></section>
+<section class="section"><div class="container narrow-container"><form class="content-panel form-panel" method="post">{% csrf_token %}<div class="form-intro"><span class="step-icon icon-lilac">↗</span><div><h2>Plan your session</h2><p>Enter the session time in your timezone ({{ learner_timezone }}). It must fit a weekly availability slot in {{ mentor_timezone }}. Requesting the session uses 1 skill-swap credit. Your balance: {{ skill_credit_balance }}.</p></div></div>
+  <div class="availability-summary">
+    <strong>Mentor's weekly availability · {{ mentor_timezone }}</strong>
+    {% for slot in availability_slots %}
+      <span>{{ slot.get_weekday_display }} · {{ slot.start_time|time:"g:i A" }}–{{ slot.end_time|time:"g:i A" }}</span>
+    {% empty %}
+      <span>No weekly availability has been set yet.</span>
+    {% endfor %}
+  </div>
+  {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+  {% for error in form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+  <div class="form-actions"><a class="button button-quiet" href="{% url 'mentor-detail' offering.user_id %}">Go back</a><button class="button" type="submit"{% if not availability_slots %} disabled{% endif %}>Request session <span>↗</span></button></div>
+</form></div></section>
+{% endblock %}

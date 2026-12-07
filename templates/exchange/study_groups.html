@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Study groups — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top">
+  <div class="container">
+    <span class="eyebrow">LEARN TOGETHER</span>
+    <h1>Study <em>groups.</em></h1>
+    <p>Create a scheduled study session, invite connected peers, and keep the group small enough for everyone to participate.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container chat-list-layout">
+    <div class="chat-list-main">
+      <div class="content-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">YOUR SESSIONS</span><h2>Groups and invitations</h2></div>
+        </div>
+        <div class="session-list">
+          {% for group in groups %}
+            <article class="session-card">
+              <div class="session-info">
+                <div class="session-title-row">
+                  <div>
+                    <span class="eyebrow">{{ group.get_status_display }} · {{ group.participant_count }}/8 members</span>
+                    <h2>{{ group.topic }}</h2>
+                  </div>
+                  {% if group.host_id == user.id %}
+                    <span class="status status-accepted">Host</span>
+                  {% elif group.viewer_invitation %}
+                    <span class="status status-{{ group.viewer_invitation.status }}">{{ group.viewer_invitation.get_status_display }}</span>
+                  {% endif %}
+                </div>
+                <p>{{ group.scheduled_for|date:"l, F j · g:i A" }} · {{ group.duration_minutes }} min</p>
+                {% if group.description %}<div class="agenda-text">{{ group.description|linebreaksbr }}</div>{% endif %}
+                {% if group.host_id != user.id %}
+                  <p>Hosted by {{ group.host.first_name|default:group.host.username }}</p>
+                {% endif %}
+
+                {% if group.host_id == user.id %}
+                  <div class="chat-contact-list">
+                    {% for invitation in group.invitation_list %}
+                      <div class="chat-contact-row">
+                        <span class="chat-contact-info">
+                          <strong>{{ invitation.user.first_name|default:invitation.user.username }}</strong>
+                          <small>{{ invitation.get_status_display }}</small>
+                        </span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  {% if group.status == "scheduled" %}
+                    <form method="post" action="{% url 'cancel-study-group' group.id %}">
+                      {% csrf_token %}
+                      <button class="link-button" type="submit">Cancel study group</button>
+                    </form>
+                  {% endif %}
+                {% elif group.viewer_invitation.status == "pending" and group.status == "scheduled" %}
+                  <form class="chat-request-actions" method="post" action="{% url 'study-group-invitation-action' group.viewer_invitation.id %}">
+                    {% csrf_token %}
+                    <button class="button button-small" type="submit" name="action" value="accept">Accept invitation</button>
+                    <button class="button button-small button-quiet" type="submit" name="action" value="decline">Decline</button>
+                  </form>
+                {% endif %}
+              </div>
+            </article>
+          {% empty %}
+            <div class="empty-card">
+              <span class="empty-icon">◎</span>
+              <h3>No study groups yet</h3>
+              <p>Start a session with connected peers or wait for an invitation.</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="content-panel">
+      <span class="eyebrow">HOST A SESSION</span>
+      <h2>Create a study group</h2>
+      <p>Invite accepted connections. The host counts toward the 8-person limit.</p>
+      {% if not form.fields.invitees.queryset %}
+        <p class="muted-copy">Connect with at least one peer before creating a group.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-field">
+            {% if field.name == "invitees" %}
+              <fieldset>
+                <legend>{{ field.label }}</legend>
+                {{ field }}
+              </fieldset>
+            {% else %}
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            {% endif %}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        <button class="button" type="submit">Create group <span>↗</span></button>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

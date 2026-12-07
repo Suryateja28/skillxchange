@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat with {{ other_user.first_name|default:other_user.username }} — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top chat-page-top">
+  <div class="container chat-page-heading">
+    <a class="back-link" href="{% url 'chat-home' %}">← All chats</a>
+    <div class="chat-person-heading">
+      {% include "exchange/_avatar.html" with person=other_user avatar_class="mentor-avatar" show_photo=True %}
+      <div><span class="eyebrow">PEER CHAT</span><h1>{{ other_user.first_name|default:other_user.username }}</h1></div>
+    </div>
+  </div>
+</section>
+<section class="section chat-section">
+  <div class="container chat-container">
+    {% if conversation.status == "pending" %}
+      <div class="content-panel pending-chat-panel">
+        <span class="step-icon icon-lilac">✉</span>
+        {% if pending_viewer_is_requester %}
+          <h2>Chat request sent</h2>
+          <p>Your request is waiting for {{ other_user.first_name|default:other_user.username }} to accept. You can send messages and files once they accept.</p>
+        {% else %}
+          <h2>Chat request</h2>
+          <p>{{ other_user.first_name|default:other_user.username }} would like to chat with you. Accept to start messaging and sharing learning files.</p>
+          <form class="chat-request-actions" method="post" action="{% url 'chat-request-action' conversation.id %}">
+            {% csrf_token %}
+            <button class="button" type="submit" name="action" value="accept">Accept request</button>
+            <button class="button button-quiet" type="submit" name="action" value="decline">Decline</button>
+          </form>
+        {% endif %}
+      </div>
+    {% elif conversation.status == "declined" %}
+      <div class="content-panel pending-chat-panel">
+        <span class="step-icon icon-peach">✉</span>
+        <h2>This chat request was declined</h2>
+        <p>A new request can be sent from the student's mentor profile.</p>
+      </div>
+    {% else %}
+      <div class="chat-window">
+        <div class="chat-window-top">
+          <div><span class="eyebrow">PRIVATE CONVERSATION</span><strong>Messages and attachments are visible only to you two.</strong></div>
+          <a class="text-link" href="{% url 'chat-home' %}">All chats ↗</a>
+        </div>
+        <div
+          class="chat-message-list"
+          id="chat-message-list"
+          data-updates-url="{% url 'chat-updates' conversation.id %}"
+          data-after-id="{{ last_message_id }}"
+          data-current-user-id="{{ user.id }}"
+          aria-live="polite"
+        >
+          {% for chat_message in chat_messages %}
+            <article class="chat-message {% if chat_message.sender_id == user.id %}chat-message-own{% endif %}">
+              <span class="chat-message-author">{{ chat_message.sender.first_name|default:chat_message.sender.username }} · {{ chat_message.created_at|date:"M j, g:i A" }}</span>
+              {% if chat_message.text %}<p>{{ chat_message.text|linebreaksbr }}</p>{% endif %}
+              {% if chat_message.attachment %}
+                <a class="chat-attachment" href="{% url 'chat-attachment' chat_message.id %}">
+                  <span class="attachment-icon">↓</span>
+                  <span><strong>{{ chat_message.attachment_name }}</strong><small>Download attachment</small></span>
+                </a>
+              {% endif %}
+            </article>
+          {% empty %}
+            <div class="chat-empty"><span>✦</span><p>This is the start of your conversation. Say hello or share a useful file.</p></div>
+          {% endfor %}
+        </div>
+        <form class="chat-compose" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          {% if form.text.errors %}<span class="field-error">{{ form.text.errors }}</span>{% endif %}
+          <label class="sr-only" for="{{ form.text.id_for_label }}">Your message</label>
+          {{ form.text }}
+          <div class="chat-compose-bottom">
+            <div class="chat-file-field">
+              <label for="{{ form.attachment.id_for_label }}">＋ Attach a file</label>
+              {{ form.attachment }}
+              <small>Up to 10 MB. Executable files are blocked.</small>
+              {% if form.attachment.errors %}<span class="field-error">{{ form.attachment.errors }}</span>{% endif %}
+            </div>
+            <button class="button" type="submit">Send message <span>↗</span></button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% if conversation.status == "accepted" %}<script src="{% static 'exchange/chat.js' %}" defer></script>{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Skill-swap credits — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top">
+  <div class="container credits-shell">
+    <span class="eyebrow">GIVE A SKILL, GAIN A SKILL</span>
+    <h1>Your skill-swap <em>credits.</em></h1>
+    <p>Earn a credit when you complete a mentoring session. Use one to request a session from another member.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container credits-shell">
+    <article class="content-panel credits-balance" aria-label="Available credit balance">
+      <div class="credits-balance-copy">
+        <span class="eyebrow">AVAILABLE BALANCE</span>
+        <p>Declined or cancelled session requests are refunded. Only completed mentoring sessions earn credits.</p>
+      </div>
+      <div class="credits-balance-total">
+        <strong>{{ skill_credit_balance }}</strong>
+        <span>credit{{ skill_credit_balance|pluralize }} available</span>
+      </div>
+    </article>
+    <div class="section-heading credits-activity-heading">
+      <div><span class="eyebrow">YOUR ACTIVITY</span><h2>Recent transactions</h2></div>
+    </div>
+    <div class="session-list">
+      {% for entry in credit_transactions %}
+        <article class="session-card">
+          <div class="session-info">
+            <div class="session-title-row">
+              <div>
+                <span class="eyebrow">{{ entry.get_transaction_type_display }}{% if entry.booking %} · {{ entry.booking.skill.name }}{% endif %}</span>
+                <h2>
+                  {% if entry.transaction_type == "earned" %}
+                    Mentoring session completed
+                  {% elif entry.transaction_type == "refunded" %}
+                    Session request refunded
+                  {% elif entry.transaction_type == "welcome" %}
+                    Welcome credit
+                  {% else %}
+                    Session requested
+                  {% endif %}
+                </h2>
+              </div>
+              <strong>{% if entry.amount > 0 %}+{% endif %}{{ entry.amount }}</strong>
+            </div>
+            <p>
+              {% if entry.transaction_type == "welcome" %}
+                Welcome to SkillxChange
+              {% elif entry.transaction_type == "earned" %}
+                With {{ entry.booking.learner.first_name|default:entry.booking.learner.username }}
+              {% else %}
+                With {{ entry.booking.mentor.first_name|default:entry.booking.mentor.username }}
+              {% endif %}
+              · {{ entry.created_at|date:"M j, Y · g:i A" }}
+            </p>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-card">
+          <span class="empty-icon">✦</span>
+          <h3>No credit activity yet</h3>
+          <p>Complete a mentoring session to earn your first skill-swap credit.</p>
+          <a class="button" href="{% url 'mentor-list' %}">Explore mentors <span>↗</span></a>
+        </div>
+      {% endfor %}
+    </div>
+    {% if credit_transactions %}
+      <p class="form-help">Showing your latest {{ credit_transactions|length }} transactions.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

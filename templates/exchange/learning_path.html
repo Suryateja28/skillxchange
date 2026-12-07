@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.skill.name }} learning path — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top">
+  <div class="container">
+    <span class="eyebrow">YOUR PRIVATE LEARNING PATH</span>
+    <h1>Learn <em>{{ goal.skill.name }}.</em></h1>
+    <p>Break your goal into manageable milestones and find helpful peers and resources.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container chat-list-layout">
+    <div class="chat-list-main">
+      <article class="content-panel">
+        <div class="goal-card-top">
+          <div>
+            <span class="eyebrow">{{ completed_milestones }} of {{ milestones|length }} milestones complete</span>
+            <h2>{{ path_progress }}% complete</h2>
+          </div>
+          <span class="goal-mark">✳</span>
+        </div>
+        <div class="progress-track progress-large"><span style="width:{{ path_progress }}%"></span></div>
+        {% if goal.target_date %}<p class="goal-target">Target date · {{ goal.target_date|date:"F j, Y" }}</p>{% endif %}
+        {% if goal.notes %}<p class="goal-notes">{{ goal.notes|linebreaksbr }}</p>{% endif %}
+        <div class="form-actions"><a class="text-link" href="{% url 'edit-goal' goal.id %}">Edit goal ↗</a><a class="text-link" href="{% url 'goals' %}">All goals ↗</a></div>
+      </article>
+
+      <div class="panel-heading">
+        <div><span class="eyebrow">YOUR PLAN</span><h2>Milestones</h2></div>
+      </div>
+      <div class="session-list">
+        {% for milestone in milestones %}
+          <article class="session-card">
+            <div class="session-info">
+              <div class="session-title-row">
+                <div>
+                  <span class="eyebrow">STEP {{ forloop.counter }}</span>
+                  <h2>{{ milestone.title }}</h2>
+                </div>
+                <span class="status {% if milestone.is_complete %}status-completed{% else %}status-pending{% endif %}">
+                  {% if milestone.is_complete %}Complete{% else %}In progress{% endif %}
+                </span>
+              </div>
+              {% if milestone.description %}<p>{{ milestone.description|linebreaksbr }}</p>{% endif %}
+              <div class="session-actions">
+                <form method="post" action="{% url 'toggle-learning-milestone' goal.id milestone.id %}">
+                  {% csrf_token %}
+                  <button class="button button-small button-outline" type="submit">
+                    {% if milestone.is_complete %}Reopen milestone{% else %}Mark complete{% endif %}
+                  </button>
+                </form>
+                <form method="post" action="{% url 'delete-learning-milestone' goal.id milestone.id %}">
+                  {% csrf_token %}
+                  <button class="link-button danger-link" type="submit">Remove</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-card">
+            <span class="empty-icon">✳</span>
+            <h3>Start with one small step</h3>
+            <p>Add milestones to turn this goal into a practical learning path.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="goal-form-aside">
+      <form class="content-panel form-panel" method="post">
+        {% csrf_token %}
+        <span class="eyebrow">BUILD YOUR PLAN</span>
+        <h2>Add a milestone</h2>
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        <button class="button button-full" type="submit">Add milestone <span>↗</span></button>
+      </form>
+
+      <div class="content-panel">
+        <span class="eyebrow">PEER MENTORS</span>
+        <h2>People who teach {{ goal.skill.name }}</h2>
+        {% for offering in mentors %}
+          <p>
+            <a class="text-link" href="{% url 'mentor-detail' offering.user_id %}">
+              {{ offering.user.first_name|default:offering.user.username }} ↗
+            </a>
+            {% if offering.rating %}<small> · {{ offering.rating|floatformat:1 }}★</small>{% endif %}
+          </p>
+        {% empty %}
+          <p class="muted-copy">No peers are offering this skill yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="content-panel">
+        <span class="eyebrow">CURATED FOR YOU</span>
+        <h2>Learning resources</h2>
+        {% for resource in resources %}
+          <article>
+            <h3><a class="text-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }} ↗</a></h3>
+            {% if resource.description %}<p>{{ resource.description }}</p>{% endif %}
+          </article>
+        {% empty %}
+          <p class="muted-copy">More resources for this skill will be added soon.</p>
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

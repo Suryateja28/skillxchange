@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Session feedback — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top"><div class="container"><span class="eyebrow">PAY IT FORWARD</span><h1>How was your <em>session?</em></h1><p>Your feedback helps other students find a great learning partner.</p></div></section>
+<section class="section"><div class="container narrow-container"><form class="content-panel form-panel" method="post">{% csrf_token %}<p class="form-subtitle">{{ booking.skill.name }} with {{ booking.mentor.first_name|default:booking.mentor.username }}</p>{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<div class="form-actions"><a class="button button-quiet" href="{% url 'sessions' %}">Cancel</a><button class="button" type="submit">Share feedback <span>↗</span></button></div></form></div></section>
+{% endblock %}

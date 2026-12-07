@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Chats — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top">
+  <div class="container">
+    <span class="eyebrow">LEARN TOGETHER</span>
+    <h1>Your <em>chats.</em></h1>
+    <p>Accept a chat request to share messages and learning files with another student.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container chat-list-layout">
+    <div class="chat-list-main">
+      <div class="content-panel">
+        <div class="panel-heading"><div><span class="eyebrow">READY TO TALK</span><h2>Active chats</h2></div></div>
+        <div class="chat-contact-list">
+          {% for conversation in conversations %}
+            <a class="chat-contact-row" href="{% url 'chat-conversation' conversation.id %}">
+              {% include "exchange/_avatar.html" with person=conversation.chat_other_user avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info"><strong>{{ conversation.chat_other_user.first_name|default:conversation.chat_other_user.username }}</strong><small>Chat accepted · share a message or file</small></span>
+              {% if conversation.unread_count %}<span class="unread-badge" aria-label="{{ conversation.unread_count }} unread messages">{{ conversation.unread_count }}</span>{% endif %}
+              <span class="card-arrow">↗</span>
+            </a>
+          {% empty %}
+            <p class="muted-copy">No active chats yet. Request a chat from a mentor's profile.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="content-panel">
+        <div class="panel-heading"><div><span class="eyebrow">INCOMING</span><h2>Chat requests</h2></div></div>
+        <div class="chat-contact-list">
+          {% for conversation in incoming_requests %}
+            <div class="chat-contact-row request-contact">
+              {% include "exchange/_avatar.html" with person=conversation.chat_other_user avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info"><strong>{{ conversation.chat_other_user.first_name|default:conversation.chat_other_user.username }}</strong><small>Would like to start a chat with you.</small></span>
+              <form class="chat-request-actions" method="post" action="{% url 'chat-request-action' conversation.id %}">
+                {% csrf_token %}
+                <button class="button button-small" type="submit" name="action" value="accept">Accept</button>
+                <button class="button button-small button-quiet" type="submit" name="action" value="decline">Decline</button>
+              </form>
+            </div>
+          {% empty %}
+            <p class="muted-copy">No new chat requests.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <aside class="aside-card chat-help-card">
+      <span class="eyebrow">START A CHAT</span>
+      <h3>Find a student</h3>
+      <form class="chat-search-form" method="get" action="{% url 'chat-home' %}">
+        <label for="chat-student-search">Search by name or username</label>
+        <div class="chat-search-controls">
+          <input id="chat-student-search" type="search" name="q" value="{{ search_query }}" placeholder="e.g. user1">
+          <button class="button button-small" type="submit">Search</button>
+        </div>
+      </form>
+      {% if search_query %}
+        <div class="chat-search-results">
+          {% for student in student_results %}
+            <div class="chat-search-result">
+              {% include "exchange/_avatar.html" with person=student avatar_class="mini-avatar" show_photo=True %}
+              <span class="chat-contact-info"><strong>{{ student.first_name|default:student.username }}</strong><small>@{{ student.username }}</small></span>
+              <form method="post" action="{% url 'request-chat' student.id %}">
+                {% csrf_token %}
+                <button class="button button-small" type="submit">Request</button>
+              </form>
+            </div>
+          {% empty %}
+            <p class="muted-copy">No students found. Check the name or username and try again.</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <span class="share-graphic">✦</span>
+      <h3>Share a little knowledge</h3>
+      <p>Once a request is accepted, you can chat and exchange PDFs, notes, and other learning files up to 10 MB.</p>
+      <a class="text-link" href="{% url 'mentor-list' %}">Find a peer mentor <span>↗</span></a>
+      {% if sent_requests %}
+        <div class="sent-request-list">
+          <span class="eyebrow">WAITING FOR A REPLY</span>
+          {% for conversation in sent_requests %}
+            <p>{{ conversation.chat_other_user.first_name|default:conversation.chat_other_user.username }} · Pending</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

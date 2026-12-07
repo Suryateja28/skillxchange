@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Update learning goal — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top"><div class="container"><span class="eyebrow">KEEP YOUR MOMENTUM</span><h1>Update your <em>progress.</em></h1></div></section>
+<section class="section"><div class="container narrow-container"><form class="content-panel form-panel" method="post">{% csrf_token %}<h2>{{ goal.skill.name }}</h2><p>Every bit of progress counts.</p>{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<div class="form-actions"><a class="button button-quiet" href="{% url 'goals' %}">Cancel</a><button class="button" type="submit">Save progress <span>↗</span></button></div></form></div></section>
+{% endblock %}

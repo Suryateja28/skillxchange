@@ -1,0 +1,5 @@
+{% if show_photo and person.profile.profile_photo %}
+  <img class="{{ avatar_class }} avatar-photo" src="{% url 'profile-photo' person.id %}" alt="{{ person.first_name|default:person.username }}">
+{% else %}
+  <span class="{{ avatar_class }}">{{ person.first_name|default:person.username|slice:":1"|upper }}</span>
+{% endif %}

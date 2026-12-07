@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Session calendar — SkillxChange{% endblock %}
+{% block content %}
+<section class="page-top schedule-page-top">
+  <div class="container schedule-page-intro">
+    <span class="eyebrow">YOUR LEARNING SCHEDULE</span>
+    <h1>Session <em>calendar.</em></h1>
+    <p>See your pending, accepted, and completed sessions by month.</p>
+    <div class="schedule-page-actions">
+      <a class="button button-small" href="{% url 'sessions' %}">Session list <span>↗</span></a>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="calendar-toolbar">
+      <a class="button button-small button-outline" href="{% url 'session-calendar' %}?year={{ previous_month.year }}&month={{ previous_month.month }}" aria-label="Previous month">←</a>
+      <h2>{{ month|date:"F Y" }}</h2>
+      <a class="button button-small button-outline" href="{% url 'session-calendar' %}?year={{ next_month.year }}&month={{ next_month.month }}" aria-label="Next month">→</a>
+    </div>
+    <div class="calendar-scroll">
+      <div class="calendar-grid" role="grid" aria-label="Sessions for {{ month|date:'F Y' }}">
+        <div class="calendar-weekday" role="columnheader">Mon</div>
+        <div class="calendar-weekday" role="columnheader">Tue</div>
+        <div class="calendar-weekday" role="columnheader">Wed</div>
+        <div class="calendar-weekday" role="columnheader">Thu</div>
+        <div class="calendar-weekday" role="columnheader">Fri</div>
+        <div class="calendar-weekday" role="columnheader">Sat</div>
+        <div class="calendar-weekday" role="columnheader">Sun</div>
+        {% for week in weeks %}
+          {% for day in week %}
+            <div class="calendar-day{% if not day.in_month %} calendar-day-outside{% endif %}{% if day.date == today %} calendar-day-today{% endif %}" role="gridcell">
+              <span class="calendar-day-number">{{ day.date|date:"j" }}</span>
+              {% for booking in day.bookings %}
+                <a class="calendar-event calendar-event-{{ booking.status }}" href="{% url 'sessions' %}">
+                  <time>{{ booking.scheduled_for|date:"g:i A" }}</time>
+                  <span>{{ booking.skill.name }}</span>
+                  <small>
+                    {% if booking.mentor_id == user.id %}
+                      {{ booking.learner.first_name|default:booking.learner.username }}
+                    {% else %}
+                      {{ booking.mentor.first_name|default:booking.mentor.username }}
+                    {% endif %}
+                  </small>
+                </a>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
