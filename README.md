@@ -52,3 +52,9 @@ For automatic session reminders, configure Windows Task Scheduler to run `python
 The local development settings use SQLite and UTC. Settings can be loaded from a root `.env` file. Account verification and password-reset codes expire after 10 minutes, allow up to five attempts, and can be resent once per minute. To send these emails through Gmail, set `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `DJANGO_EMAIL_HOST=smtp.gmail.com`, `DJANGO_EMAIL_PORT=587`, `DJANGO_EMAIL_USE_TLS=1`, `DJANGO_EMAIL_HOST_USER` to the Gmail sender address, and `DJANGO_EMAIL_HOST_PASSWORD` to a Gmail App Password. Never use or commit the account's regular password. The `.env` file is ignored by Git; see `.env.example` for the expected settings.
 
 Before deploying, set `DJANGO_SECRET_KEY` to a secure secret, set `DJANGO_DEBUG=0`, and configure `DJANGO_ALLOWED_HOSTS` as a comma-separated list. Configure a production database, email provider, HTTPS, and static-file hosting for deployment. Keep `private_uploads/` outside public static/media serving and use private object storage or equivalent access-controlled storage in production.
+
+## Render demo deployment
+
+The included `render.yaml` defines a free-tier demo web service. Connect this repository to Render and deploy the Blueprint; it installs dependencies, collects static files, and applies migrations at startup. Render's free service has an ephemeral filesystem, so this demo uses SQLite and uploaded private files may be lost on restart or redeploy. Free instances can also spin down when idle. Do not use this setup for persistent user data.
+
+The default email backend writes OTP messages to the service logs rather than delivering them. Configure an SMTP provider using the `DJANGO_EMAIL_*` environment variables before allowing real account signups. For production, use a persistent managed database and private object storage, then migrate existing data and files.
